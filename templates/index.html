@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WSI Nuclear Segmentation Viewer</title>
+    
+    <!-- OpenSeadragon -->
+    <script src="https://cdn.jsdelivr.net/npm/openseadragon@4.1.0/build/openseadragon/openseadragon.min.js"></script>
+    
+    <!-- Fabric.js for Lasso tool -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.3.0/fabric.min.js"></script>
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <h1>🔬 WSI Nuclear Segmentation Viewer</h1>
+            <p class="subtitle">Whole Slide Image - Phân đoạn và đếm nhân tế bào</p>
+        </header>
+
+        <!-- Control Panel -->
+        <div class="control-panel">
+            <div class="panel-section">
+                <h3>📁 Upload Image</h3>
+                <div class="upload-area" id="uploadArea">
+                    <input type="file" id="fileInput" accept=".ndpi,.svs,.tif,.tiff,.vms,.vmu,.scn,.mrxs,.bif" style="display:none">
+                    <label for="fileInput" class="upload-label">
+                        <div class="upload-icon">📤</div>
+                        <div>Chọn file WSI (.ndpi, .svs, .tif, ...)</div>
+                        <div class="upload-hint">Hoặc kéo thả file vào đây</div>
+                    </label>
+                </div>
+                <div id="fileInfo" class="file-info" style="display:none;">
+                    <strong>File:</strong> <span id="fileName"></span><br>
+                    <strong>Kích thước:</strong> <span id="fileDimensions"></span><br>
+                    <strong>Levels:</strong> <span id="fileLevels"></span>
+                </div>
+            </div>
+
+            <div class="panel-section">
+                <h3>🖱️ Tools</h3>
+                <div class="tool-buttons">
+                    <button id="panBtn" class="tool-btn active" title="Pan/Navigate">
+                        <span class="btn-icon">✋</span> Pan
+                    </button>
+                    <button id="lassoBtn" class="tool-btn" title="Lasso Selection">
+                        <span class="btn-icon">✨</span> Lasso
+                    </button>
+                    <button id="clearBtn" class="tool-btn" title="Clear Selection">
+                        <span class="btn-icon">🗑️</span> Clear
+                    </button>
+                </div>
+                <div class="tool-info">
+                    <p id="toolStatus">Công cụ: Pan (Di chuyển)</p>
+                </div>
+            </div>
+
+            <div class="panel-section">
+                <h3>⚙️ Segmentation</h3>
+                <button id="segmentBtn" class="segment-btn" disabled>
+                    <span class="btn-icon">🎯</span> Segment & Count
+                </button>
+                <div id="segmentStatus" class="segment-status">
+                    Vui lòng chọn vùng cần phân đoạn
+                </div>
+            </div>
+
+            <div class="panel-section result-panel" id="resultPanel" style="display:none;">
+                <h3>📊 Results</h3>
+                <div class="result-content">
+                    <div class="result-item">
+                        <span class="result-label">Số lượng nhân:</span>
+                        <span class="result-value" id="nucleiCount">-</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Vùng:</span>
+                        <span class="result-value" id="regionInfo">-</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Viewer Container -->
+        <div class="viewer-container">
+            <div id="viewer" class="wsi-viewer">
+                <div class="viewer-placeholder">
+                    <div class="placeholder-icon">🔬</div>
+                    <h2>Chưa có ảnh</h2>
+                    <p>Upload Whole Slide Image để bắt đầu</p>
+                </div>
+            </div>
+            
+            <!-- Canvas overlay for Lasso -->
+            <canvas id="lassoCanvas" class="lasso-canvas"></canvas>
+            
+            <!-- Loading overlay -->
+            <div id="loadingOverlay" class="loading-overlay" style="display:none;">
+                <div class="spinner"></div>
+                <p>Đang xử lý...</p>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer>
+            <p>Powered by StarDist • OpenSlide • Flask</p>
+        </footer>
+    </div>
+
+    <!-- Custom JS -->
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
+
